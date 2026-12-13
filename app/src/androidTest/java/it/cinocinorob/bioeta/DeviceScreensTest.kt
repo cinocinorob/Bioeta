@@ -279,7 +279,7 @@ class DeviceScreensTest {
             compose.waitUntil(20_000) { compose.onAllNodesWithTag("welcome_accept").fetchSemanticsNodes().isNotEmpty() }
             screenshot("benvenuto")
             compose.onNodeWithTag("welcome_accept").performScrollTo().performClick()
-            waitText("Meglio del", 90_000)
+            waitText("nel percorso", 90_000)
             Thread.sleep(6000) // fase completa: storico, carico, statistiche allenamenti
             screenshot("home")
             // Fatica percepita: richiesta per gli allenamenti di oggi, voto 6 e poi 4
