@@ -147,14 +147,21 @@ private fun gsf(w: Int, opsz: Float = 18f, rond: Float = 0f) = androidx.compose.
     ),
 )
 
-/** Testo, titoli, etichette. */
-val AppFont = androidx.compose.ui.text.font.FontFamily(
-    gsf(400), gsf(500), gsf(600), gsf(700), gsf(800),
+/** Manrope (SIL OFL 1.1, file variabile in res/font): carattere del design dic 2026. */
+@OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
+private fun mrf(w: Int) = androidx.compose.ui.text.font.Font(
+    it.cinocinorob.bioeta.R.font.manrope, weight = FontWeight(w),
+    variationSettings = androidx.compose.ui.text.font.FontVariation.Settings(androidx.compose.ui.text.font.FontVariation.weight(w)),
 )
 
-/** Numeri grandi: dimensione ottica da titolo e terminazioni arrotondate. */
+/** Testo, titoli, etichette. */
+val AppFont = androidx.compose.ui.text.font.FontFamily(
+    mrf(400), mrf(500), mrf(600), mrf(700), mrf(800),
+)
+
+/** Numeri grandi. */
 val DisplayFont = androidx.compose.ui.text.font.FontFamily(
-    gsf(500, 72f, 100f), gsf(600, 72f, 100f), gsf(700, 72f, 100f), gsf(800, 72f, 100f),
+    mrf(500), mrf(600), mrf(700), mrf(800),
 )
 
 /** Nome storico usato nel codice: punta al carattere dell'app. */
@@ -168,14 +175,15 @@ private fun bioTypography(): Typography {
     fun TextStyle.m(w: FontWeight? = null, ls: Double? = null) =
         copy(fontFamily = AppFont, fontWeight = w ?: fontWeight, letterSpacing = ls?.sp ?: letterSpacing)
     return Typography(
-        displayLarge = base.displayLarge.m(FontWeight.Bold, -0.5).copy(fontFamily = DisplayFont),
-        displayMedium = base.displayMedium.m(FontWeight.Bold, -0.4).copy(fontFamily = DisplayFont),
-        displaySmall = base.displaySmall.m(FontWeight.Bold, -0.3).copy(fontFamily = DisplayFont),
-        headlineLarge = base.headlineLarge.m(FontWeight.SemiBold, -0.3), headlineMedium = base.headlineMedium.m(FontWeight.SemiBold, -0.2),
-        headlineSmall = base.headlineSmall.m(FontWeight.SemiBold, -0.1),
-        titleLarge = base.titleLarge.m(FontWeight.SemiBold, 0.0), titleMedium = base.titleMedium.m(FontWeight.SemiBold, 0.0), titleSmall = base.titleSmall.m(FontWeight.SemiBold),
-        bodyLarge = base.bodyLarge.m(FontWeight.Normal), bodyMedium = base.bodyMedium.m(FontWeight.Normal), bodySmall = base.bodySmall.m(FontWeight.Normal),
-        labelLarge = base.labelLarge.m(FontWeight.Medium), labelMedium = base.labelMedium.m(FontWeight.Medium), labelSmall = base.labelSmall.m(FontWeight.Medium),
+        displayLarge = base.displayLarge.m(FontWeight.ExtraBold, -1.5).copy(fontFamily = DisplayFont),
+        displayMedium = base.displayMedium.m(FontWeight.ExtraBold, -1.2).copy(fontFamily = DisplayFont),
+        displaySmall = base.displaySmall.m(FontWeight.ExtraBold, -1.0).copy(fontFamily = DisplayFont),
+        headlineLarge = base.headlineLarge.m(FontWeight.ExtraBold, -0.8), headlineMedium = base.headlineMedium.m(FontWeight.ExtraBold, -0.6),
+        headlineSmall = base.headlineSmall.m(FontWeight.ExtraBold, -0.4),
+        titleLarge = base.titleLarge.m(FontWeight.ExtraBold, -0.3), titleMedium = base.titleMedium.copy(fontSize = 17.sp).m(FontWeight.ExtraBold, -0.1),
+        titleSmall = base.titleSmall.m(FontWeight.Bold),
+        bodyLarge = base.bodyLarge.m(FontWeight.Medium), bodyMedium = base.bodyMedium.m(FontWeight.Medium), bodySmall = base.bodySmall.m(FontWeight.Medium),
+        labelLarge = base.labelLarge.m(FontWeight.Bold), labelMedium = base.labelMedium.m(FontWeight.Bold), labelSmall = base.labelSmall.m(FontWeight.Bold),
     )
 }
 
@@ -291,17 +299,12 @@ fun HealthCard(
     ) {
         if (title != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                if (icon != null) {
-                    Box(Modifier.size(36.dp).clip(CircleShape).background(p.toneStrong(tint)), contentAlignment = Alignment.Center) {
-                        Icon(icon, null, tint = p.ink(tint), modifier = Modifier.size(19.dp))
-                    }
-                    Spacer(Modifier.width(12.dp))
-                }
+                // Design dic 2026: niente bolla colorata, titolo forte; il colore resta sul dato a destra
                 Text(
-                    title, color = p.text, style = MaterialTheme.typography.titleMedium,
+                    title, color = p.text, style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp),
                     modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis,
                 )
-                if (trailing != null) Text(trailing, color = p.text2, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                if (trailing != null) Text(trailing, color = p.ink(tint), style = MaterialTheme.typography.labelLarge, maxLines = 1)
                 if (info != null) {
                     androidx.compose.material3.IconButton(onClick = { showInfo = true }, modifier = Modifier.size(32.dp)) {
                         Icon(BioIcons.Info, "Come è calcolato", tint = p.text3, modifier = Modifier.size(17.dp))

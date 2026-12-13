@@ -167,7 +167,14 @@ fun ActivityScreen(
             InlineNotice("Concedi frequenza cardiaca, allenamenti, calorie e distanza per completare la scheda.", NoticeKind.WARN, "Concedi", onRequestPermissions)
         }
 
-        // ---------- Oggi: stesso riquadro della Home ----------
+        // ---------- Design dic 2026: percorso, scalata e sfida in testa ----------
+        if (vm.game != null && vm.gameInput != null) {
+            item { PathBigCard(vm) }
+            if (vm.gameOn) item { ClimbCard(vm) }
+        }
+        item { WeekChallengeCard(vm, onOpen = { onOpenMetric(DETAIL_ACTIVE) }) }
+
+        // ---------- Oggi ----------
         item { MoveTile(vm, age, onGoActivity = { onOpenMetric(DETAIL_ACTIVE) }, onOpenMetric = onOpenMetric) }
 
         // ---------- Carico ----------

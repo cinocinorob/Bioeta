@@ -71,26 +71,6 @@ fun AgeScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item { LargeHeader("Salute", "Età biologica, pressione, insight") }
-        item { top() }
-
-        val flagged = vm.panels.filter { BioAgeEngine.attempt(it, profile).blocked.isNotEmpty() }
-        if (flagged.isNotEmpty()) item {
-            HealthCard("Referti da verificare", BioIcons.Info, Tint.warn, onClick = onGoLabs) {
-                Body(
-                    "${flagged.size} ${if (flagged.size == 1) "referto contiene" else "referti contengono"} valori fisiologicamente implausibili: " +
-                        "${if (flagged.size == 1) "è escluso" else "sono esclusi"} dall'età biologica finché non li verifichi."
-                )
-                Caption(flagged.joinToString(", ") { it.date.itLong() })
-            }
-        }
-
-        if (profile.birthDate == null) item {
-            HealthCard("Completa il profilo", BioIcons.Person, Tint.body, onClick = onGoProfile) {
-                Body("Inserisci data di nascita e sesso: servono per confrontare l'età biologica con quella anagrafica.")
-            }
-        }
-
-        // ---------- Età biologica (hero) ----------
         item {
             val last = series.lastOrNull()
             if (last == null) {
@@ -124,7 +104,7 @@ fun AgeScreen(
                         Text("prelievo ${last.panel.date.itLong()}", style = MaterialTheme.typography.labelMedium, color = p.text3)
                     }
                     Row(verticalAlignment = Alignment.Bottom) {
-                        Text(last.result.phenoAge.f(1), style = androidx.compose.ui.text.TextStyle(fontFamily = DisplayFont, fontWeight = FontWeight.Bold, fontSize = 84.sp, lineHeight = 84.sp, fontFeatureSettings = TABULAR), color = p.text)
+                        Text(last.result.phenoAge.f(1), style = androidx.compose.ui.text.TextStyle(fontFamily = DisplayFont, fontWeight = FontWeight.ExtraBold, fontSize = 84.sp, lineHeight = 84.sp, fontFeatureSettings = TABULAR), color = p.text)
                         Text("anni", style = MaterialTheme.typography.titleMedium, color = p.text3, modifier = Modifier.padding(start = 6.dp, bottom = 12.dp))
                     }
                     Pill("${kotlin.math.abs(delta).f(1)} anni ${if (delta <= 0) "più giovane" else "più vecchio"} dell'età anagrafica (${last.age.f(1)})", c)
@@ -135,8 +115,26 @@ fun AgeScreen(
             }
         }
 
+        item { top() }
 
+        val flagged = vm.panels.filter { BioAgeEngine.attempt(it, profile).blocked.isNotEmpty() }
+        if (flagged.isNotEmpty()) item {
+            HealthCard("Referti da verificare", BioIcons.Info, Tint.warn, onClick = onGoLabs) {
+                Body(
+                    "${flagged.size} ${if (flagged.size == 1) "referto contiene" else "referti contengono"} valori fisiologicamente implausibili: " +
+                        "${if (flagged.size == 1) "è escluso" else "sono esclusi"} dall'età biologica finché non li verifichi."
+                )
+                Caption(flagged.joinToString(", ") { it.date.itLong() })
+            }
+        }
 
+        if (profile.birthDate == null) item {
+            HealthCard("Completa il profilo", BioIcons.Person, Tint.body, onClick = onGoProfile) {
+                Body("Inserisci data di nascita e sesso: servono per confrontare l'età biologica con quella anagrafica.")
+            }
+        }
+
+        // ---------- Età biologica (hero) ----------
         // ---------- Insight ----------
         val ins = vm.insights
         if (ins.isNotEmpty()) {

@@ -100,6 +100,7 @@ fun CompanionHeroCard(vm: AppViewModel, onOpen: () -> Unit) {
 @Composable
 fun PathMiniCard(vm: AppViewModel, onOpen: () -> Unit) {
     val p = LocalPalette.current
+    vm.game
     val inp = vm.gameInput ?: return
     val path = GamePath.path(inp, 10)
     if (path.isEmpty()) return
@@ -171,6 +172,121 @@ fun WeekChallengeCard(vm: AppViewModel, onOpen: () -> Unit) {
             if (week >= goal) "Fatta: $week minuti. Ogni minuto in più conta ancora."
             else "$week su $goal · ne mancano ${goal - week}",
             style = MaterialTheme.typography.bodyMedium, color = Color(0xFFDADBDE),
+        )
+    }
+}
+
+/* ---------------- Movimento ---------------- */
+
+/** Percorso attività grande: 30 giorni, con legenda. */
+@Composable
+fun PathBigCard(vm: AppViewModel) {
+    val p = LocalPalette.current
+    vm.game
+    val inp = vm.gameInput ?: return
+    val path = GamePath.path(inp, 30)
+    if (path.isEmpty()) return
+    val inside = path.count { it.kind == DayKind.MET || it.kind == DayKind.LIGHT_MET || it.kind == DayKind.REST }
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(p.card).padding(20.dp).testTag("path_big"),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text("Percorso attività", style = MaterialTheme.typography.titleLarge, color = p.text, modifier = Modifier.weight(1f))
+            Text("30 giorni", style = MaterialTheme.typography.labelLarge, color = p.text2)
+        }
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text("$inside", style = TextStyle(fontFamily = DisplayFont, fontWeight = FontWeight.ExtraBold, fontSize = 44.sp, fontFeatureSettings = TABULAR), color = p.text)
+            Spacer(Modifier.width(8.dp))
+            Text("giorni nel percorso su ${path.count { it.kind != DayKind.PENDING }}", style = MaterialTheme.typography.bodyMedium, color = p.text2,
+                modifier = Modifier.padding(bottom = 8.dp))
+        }
+        ActivityPath(path, 150, showLabels = true)
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            LegendDot(Tint.good, "fatto")
+            LegendDot(Tint.warn, "mancato")
+            LegendDot(Tint.sleep, "riposo")
+            LegendDot(Tint.activity, "oggi")
+        }
+    }
+}
+
+@Composable
+private fun LegendDot(c: Color, label: String) {
+    val p = LocalPalette.current
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(10.dp).clip(RoundedCornerShape(5.dp)).background(c))
+        Spacer(Modifier.width(6.dp))
+        Text(label, style = MaterialTheme.typography.labelMedium, color = p.text2, maxLines = 1)
+    }
+}
+
+/**
+ * La tua scalata: ogni giorno passato nel percorso (obiettivo raggiunto o riposo consigliato) vale 100 m di quota.
+ * Tappe fisse a 0, 15, 30, 50 e 80 giorni. È una regola di gioco dichiarata, non una misura fisiologica.
+ */
+@Composable
+fun ClimbCard(vm: AppViewModel) {
+    val p = LocalPalette.current
+    vm.game
+    val inp = vm.gameInput ?: return
+    val days = GamePath.path(inp, 365).count { it.kind == DayKind.MET || it.kind == DayKind.LIGHT_MET || it.kind == DayKind.REST }
+    val stages = listOf(0 to "Campo base", 15 to "Rifugio", 30 to "Passo", 50 to "Cresta", 80 to "Vetta")
+    val idx = stages.indexOfLast { days >= it.first }
+    val next = stages.getOrNull(idx + 1)
+    val blue = Color(0xFF2457C5)
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(p.card).padding(20.dp).testTag("climb_card"),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text("La tua scalata", style = MaterialTheme.typography.titleLarge, color = p.text, modifier = Modifier.weight(1f))
+            Text("Quota ${"%,d".format(Locale.ITALY, days * 100)} m", style = MaterialTheme.typography.labelLarge, color = blue)
+        }
+        androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(110.dp)) {
+            val w = size.width; val h = size.height
+            // profilo: le tappe salgono da sinistra a destra
+            val xs = listOf(0.02f, 0.27f, 0.52f, 0.76f, 0.97f).map { it * w }
+            val ys = listOf(0.88f, 0.66f, 0.46f, 0.26f, 0.08f).map { it * h }
+            val fill = androidx.compose.ui.graphics.Path().apply {
+                moveTo(0f, h); xs.indices.forEach { lineTo(xs[it], ys[it]) }; lineTo(w, h * 0.14f); lineTo(w, h); close()
+            }
+            drawPath(fill, Color(0xFFE7EEFB))
+            // tratto fatto (pieno) e da fare (punteggiato)
+            val frac = if (next == null) 1f else {
+                val a = stages[idx].first; val b = next.first
+                (idx + (days - a).toFloat() / (b - a)) / (stages.size - 1)
+            }
+            val doneX = xs.first() + (xs.last() - xs.first()) * frac
+            fun yAt(x: Float): Float {
+                val i = (1 until xs.size).first { x <= xs[it] || it == xs.size - 1 }
+                val t = ((x - xs[i - 1]) / (xs[i] - xs[i - 1])).coerceIn(0f, 1f)
+                return ys[i - 1] + (ys[i] - ys[i - 1]) * t
+            }
+            val line = androidx.compose.ui.graphics.Path().apply { moveTo(xs[0], ys[0]); xs.indices.filter { xs[it] <= doneX }.forEach { lineTo(xs[it], ys[it]) }; lineTo(doneX, yAt(doneX)) }
+            val todo = androidx.compose.ui.graphics.Path().apply { moveTo(doneX, yAt(doneX)); xs.indices.filter { xs[it] > doneX }.forEach { lineTo(xs[it], ys[it]) } }
+            drawPath(todo, blue, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 6f, cap = androidx.compose.ui.graphics.StrokeCap.Round,
+                pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(4f, 18f))))
+            drawPath(line, blue, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 10f, cap = androidx.compose.ui.graphics.StrokeCap.Round,
+                join = androidx.compose.ui.graphics.StrokeJoin.Round))
+            xs.indices.forEach { i ->
+                val reached = i <= idx
+                drawCircle(if (reached) blue else Color.White, 11f, androidx.compose.ui.geometry.Offset(xs[i], ys[i]))
+                if (!reached) drawCircle(blue, 11f, androidx.compose.ui.geometry.Offset(xs[i], ys[i]), style = androidx.compose.ui.graphics.drawscope.Stroke(5f))
+            }
+            drawCircle(Color.White, 20f, androidx.compose.ui.geometry.Offset(doneX, yAt(doneX)))
+            drawCircle(Tint.good, 14f, androidx.compose.ui.geometry.Offset(doneX, yAt(doneX)))
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            stages.forEachIndexed { i, s ->
+                Text(s.second, style = MaterialTheme.typography.labelSmall, color = if (i == idx) p.text else p.text3,
+                    fontWeight = if (i == idx) FontWeight.ExtraBold else FontWeight.Medium, maxLines = 1)
+            }
+        }
+        Text(
+            if (next == null) "Sei in vetta: $days giorni nel percorso nell'ultimo anno."
+            else "Ogni giorno nel percorso vale 100 m. Ancora ${next.first - days} ${if (next.first - days == 1) "giorno" else "giorni"} per: ${next.second}.",
+            style = MaterialTheme.typography.bodyMedium, color = p.text2,
         )
     }
 }

@@ -276,7 +276,7 @@ private fun MainTabs(
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(title, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                        style = if (tab == Tab.HOME) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleLarge, color = pal.text)
+                        style = MaterialTheme.typography.headlineMedium, color = pal.text)
                     Text(subtitle, maxLines = 1, style = MaterialTheme.typography.labelLarge, color = pal.text2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 }
                 Box(
