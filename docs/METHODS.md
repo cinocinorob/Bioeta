@@ -27,6 +27,7 @@ un'implementazione indipendente in Python delle equazioni pubblicate).
 | 2026-10-18 | Parametri vitali / Radar malessere | 1 | Nuovo: intervallo personale robusto (mediana ± 2·MAD×1,4826, notti da −30 a −3, minimo 7) con DS minime per segnale; livelli Nessun segno / Segni lievi / Segni marcati | Sostituisce la vecchia scheda Parametri vitali (media ± 2 DS dei 30 giorni, ultima notte inclusa nella finestra). |
 | 2026-10-18 | Carico percepito | 1 | Nuovo: session‑RPE (voto 0–10 × minuti), media di 4 settimane, monotonia e tensione (Foster 1998, 2001) | Gli allenamenti senza FC hanno finalmente un carico misurato (soggettivo). |
 | 2026-10-18 | Registro punteggi | 1 | Ogni variazione ≥ 2 punti di un punteggio già visto di un giorno passato viene registrata con il motivo (dati d'ingresso confrontati) | Nessun valore cambia più «in silenzio». |
+| 2026-12-13 | Plausibilità esami | 1 | Nuovo controllo (`data/Plausibility.kt`): valori fisiologicamente implausibili (es. albumina > 5,5 g/dL, albumina > 75% delle proteine totali, RDW-CV > 30%) esclusi da PhenoAge, eGFR e insight finché l'utente non li corregge o conferma | Un'albumina di 6,28 g/dL (probabilmente la riga delle proteine totali) entrava nel PhenoAge e lo abbassava di ~6–7 anni. Il controllo vale anche per i referti già salvati. |
 
 ## 1. Età biologica — PhenoAge (versione 2)
 
@@ -58,6 +59,28 @@ PhenoAge = 141,50225 + ln(−0,00553 · ln(1 − M)) / 0,090165
 Limiti: modello addestrato su NHANES (popolazione USA); PCR > 10 mg/L (flogosi acuta) rende il prelievo non
 rappresentativo (avviso in app); PCR standard poco risolutiva nel range basso; se un biomarcatore manca la stima
 non viene calcolata. La scomposizione della variazione tra due prelievi è esatta perché PhenoAge è lineare in xb.
+
+## Controllo di plausibilità degli esami (versione 1) — `data/Plausibility.kt`
+
+Tre livelli:
+1. **Impossibile** (errore di OCR o di unità): scartato all'import (`ReportParser`, intervalli volutamente larghi).
+2. **Fisiologicamente implausibile**: il valore resta salvato ma non entra in PhenoAge, eGFR e insight finché
+   l'utente non lo corregge o lo conferma («Il valore è corretto, usalo»). La conferma è legata al valore: se il
+   valore cambia, decade. Un valore confermato entra nel calcolo con un'avvertenza.
+3. **Fuori dai valori di riferimento**: segnalazione clinica normale.
+
+Limiti del livello 2 (unità canoniche): albumina 1,5–5,5 g/dL; albumina % 35–75; proteine totali 4–12 g/dL;
+creatinina 0,3–15 mg/dL; glucosio 40–500 mg/dL; PCR ≤ 350 mg/L; linfociti 3–80%; MCV 60–125 fL; RDW-CV 10–30%;
+fosfatasi alcalina 15–1000 U/L; globuli bianchi 1–50 ×10³/µL; emoglobina 6–21 g/dL; piastrine 20–1500 ×10³/µL.
+Controllo incrociato: albumina/proteine totali > 0,75 (il rapporto abituale è ≈ 0,52–0,71, cioè A/G ≈ 1,1–2,5);
+l'albumina è una frazione delle proteine totali e non può superarle. L'albumina derivata dall'elettroforesi è
+verificata con gli stessi limiti dell'albumina.
+
+**Natura dei limiti**: sono soglie operative, poste oltre gli estremi degli intervalli di riferimento dell'adulto,
+dove un valore reale in un prelievo ambulatoriale è eccezionale e un errore di riga, trascrizione o unità è molto
+più probabile. Non derivano da uno studio di validazione dedicato. Valori reali possono superarle in condizioni
+acute (sepsi, chetoacidosi, insufficienza renale, leucemie): in quel caso la PhenoAge non è comunque
+rappresentativa dello stato basale.
 
 ## 2. Età cardiorespiratoria (FRIEND-I)
 

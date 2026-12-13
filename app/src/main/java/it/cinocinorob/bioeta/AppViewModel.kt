@@ -18,6 +18,7 @@ import androidx.health.connect.client.HealthConnectClient
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import it.cinocinorob.bioeta.data.BioAgeEngine
+import it.cinocinorob.bioeta.data.Plausibility
 import it.cinocinorob.bioeta.data.Analytes
 import it.cinocinorob.bioeta.data.AutoBackup
 import it.cinocinorob.bioeta.data.Sex
@@ -450,7 +451,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val today = java.time.LocalDate.now()
             val cutoff = today.minusMonths(18)
             val recentPanels = panels.filter { !it.date.isBefore(cutoff) }.sortedByDescending { it.date }
-            fun latest(k: String): LabValue? = recentPanels.firstNotNullOfOrNull { it.values[k] }
+            fun latest(k: String): LabValue? = recentPanels.firstNotNullOfOrNull { p -> Plausibility.usable(p, k) }
             val egfr = recentPanels.firstNotNullOfOrNull { BioAgeEngine.egfr(it, profile) }
             fun rec(m: Metric): Double? = wearable[m]?.takeIf { it.isNotEmpty() }?.let { HealthRepo.summarize(m, it).recent }
             val vo2 = profile.vo2Manual ?: wearable[Metric.VO2]?.filter { it.date.isAfter(today.minusDays(30)) }

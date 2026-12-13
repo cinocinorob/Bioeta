@@ -54,6 +54,7 @@ import it.cinocinorob.bioeta.data.BioAgeEngine
 import it.cinocinorob.bioeta.data.Group
 import it.cinocinorob.bioeta.data.LabValue
 import it.cinocinorob.bioeta.data.Panel
+import it.cinocinorob.bioeta.data.Plausibility
 import it.cinocinorob.bioeta.data.Profile
 import it.cinocinorob.bioeta.science.Stats
 import java.time.LocalDate
@@ -131,6 +132,18 @@ fun LabsScreen(
             }
         }
 
+        val flagged = panels.mapNotNull { pn -> Plausibility.pending(pn).takeIf { it.isNotEmpty() }?.let { pn to it } }
+        if (flagged.isNotEmpty()) item {
+            HealthCard("Valori da verificare", BioIcons.Info, Tint.warn, onClick = { onEdit(flagged.first().first.id) }) {
+                Body("Questi valori sono fisiologicamente implausibili e sono esclusi dai calcoli finché non li correggi o confermi.")
+                flagged.forEach { (pn, iss) ->
+                    Caption("${pn.date.itLong()}", p.text)
+                    iss.forEach { Caption("• ${it.message}", p.text) }
+                }
+                Caption("Tocca per aprire il referto.")
+            }
+        }
+
         if (panels.isNotEmpty()) {
             item { SectionLabel("Referti") }
             item {
@@ -143,7 +156,9 @@ fun LabsScreen(
                             subtitle = listOfNotNull(panel.lab.takeIf { it.isNotBlank() }, "${panel.values.size} valori").joinToString(" · "),
                             leading = { IconBadge(BioIcons.Drop, Tint.blood) },
                             trailing = {
-                                if (pt != null) {
+                                if (att.blocked.isNotEmpty()) {
+                                    Pill("Da verificare", Tint.warn)
+                                } else if (pt != null) {
                                     val d = pt.result.phenoAge - pt.age
                                     Pill("${pt.result.phenoAge.f(1)} (${d.fs(1)})", if (d <= 0) Tint.good else Tint.bad)
                                 }
@@ -239,6 +254,7 @@ fun PanelEditor(
     val below = remember { mutableStateMapOf<String, Boolean>().apply { initial?.values?.forEach { (k, v) -> if (v.belowLimit) put(k, true) } } }
     val unitIdx = remember { mutableStateMapOf<String, Int>() }
     var confirmDelete by remember { mutableStateOf(false) }
+    val confirmed = remember { mutableStateMapOf<String, Double>().apply { initial?.confirmed?.let { putAll(it) } } }
 
     val date = parseDate(dateText)
     val invalid = texts.filter { (_, t) -> t.isNotBlank() && parseNum(t) == null }.keys
@@ -251,10 +267,14 @@ fun PanelEditor(
             val u = a.units[(unitIdx[a.key] ?: 0).coerceIn(0, a.units.lastIndex)]
             vals[a.key] = LabValue(u.toCanonical(n), below[a.key] == true)
         }
-        return Panel(id = initial?.id ?: java.util.UUID.randomUUID().toString(), date = d, lab = lab.trim(), note = note.trim(), values = vals)
+        return Panel(id = initial?.id ?: java.util.UUID.randomUUID().toString(), date = d, lab = lab.trim(), note = note.trim(), values = vals,
+            confirmed = confirmed.filterKeys { it in vals })
     }
 
-    val preview = build()?.let { BioAgeEngine.attempt(it, profile) }
+    val built = build()
+    val preview = built?.let { BioAgeEngine.attempt(it, profile) }
+    val issues = built?.let { Plausibility.issues(it) }.orEmpty()
+    val pendingKeys = built?.let { Plausibility.blockedKeys(it) }.orEmpty()
     val fieldColors = OutlinedTextFieldDefaults.colors(
         focusedContainerColor = p.field, unfocusedContainerColor = p.field,
         unfocusedBorderColor = Color.Transparent, focusedBorderColor = Tint.blue,
@@ -281,6 +301,8 @@ fun PanelEditor(
                         Text(pt.result.phenoAge.f(1), fontWeight = FontWeight.Bold, fontSize = 18.sp, color = p.text)
                         Pill("${(pt.result.phenoAge - pt.age).fs(1)} anni", if (pt.result.phenoAge <= pt.age) Tint.good else Tint.bad)
                     }
+                } else if (preview != null && preview.blocked.isNotEmpty()) {
+                    Caption("PhenoAge sospesa: ${preview.blocked.size} ${if (preview.blocked.size == 1) "valore" else "valori"} da verificare", Tint.warn)
                 } else if (preview != null) {
                     Caption("PhenoAge: mancano ${preview.missing.size} elementi")
                 }
@@ -299,6 +321,25 @@ fun PanelEditor(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            if (issues.isNotEmpty() && built != null) item {
+                HealthCard("Valori da verificare", BioIcons.Info, Tint.warn) {
+                    Caption("Confronta con il referto: correggi il valore oppure, se è proprio quello stampato, confermalo. Finché non lo fai resta escluso dai calcoli.")
+                    issues.forEach { iss ->
+                        val ok = Plausibility.isConfirmed(built, iss)
+                        Caption("• ${iss.message}", p.text)
+                        if (ok) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Caption("Confermato da te ✓", Tint.good)
+                                TextButton(onClick = { confirmed.remove(iss.key) }) { Text("Annulla conferma") }
+                            }
+                        } else {
+                            TextButton(onClick = {
+                                built.values[iss.key]?.let { confirmed[iss.key] = it.value }
+                            }) { Text("Il valore è corretto, usalo") }
+                        }
+                    }
+                }
+            }
             if (importNotes.isNotEmpty()) item {
                 HealthCard("Valori letti dal referto", BioIcons.Doc, Tint.blue) {
                     importNotes.forEach { Caption("• $it", p.text) }
@@ -334,7 +375,7 @@ fun PanelEditor(
                                 onCycleUnit = { unitIdx[a.key] = ((unitIdx[a.key] ?: 0) + 1) % a.units.size },
                                 below = below[a.key] == true,
                                 onBelow = { below[a.key] = it },
-                                error = a.key in invalid,
+                                error = a.key in invalid || a.key in pendingKeys,
                                 highlighted = a.key in highlighted,
                                 fieldColors = fieldColors,
                             )

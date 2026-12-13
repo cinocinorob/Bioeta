@@ -17,9 +17,17 @@ data class PhenoAttempt(
     val point: PhenoPoint?,
     val missing: List<String>,
     val warnings: List<String>,
+    /** Valori implausibili non ancora confermati: il calcolo è sospeso finché non vengono verificati. */
+    val blocked: List<Plausibility.Issue> = emptyList(),
 )
 
 object BioAgeEngine {
+
+    /** Analiti che entrano (direttamente o tramite l'albumina derivata) nel calcolo PhenoAge. */
+    val PHENO_KEYS: Set<String> = setOf(
+        Analytes.ALBUMIN, Analytes.ALBUMIN_PCT, Analytes.TOTAL_PROTEIN, Analytes.CREATININE, Analytes.GLUCOSE,
+        Analytes.CRP, Analytes.LYMPH_PCT, Analytes.MCV, Analytes.RDW, Analytes.ALP, Analytes.WBC,
+    )
 
     /** Albumina in g/dL: diretta, oppure derivata da elettroforesi (% × proteine totali). */
     fun albuminGdl(panel: Panel): Pair<Double, Boolean>? {
@@ -29,6 +37,11 @@ object BioAgeEngine {
         if (pct != null && tp != null) return (pct / 100.0 * tp) to true
         return null
     }
+
+    /** Chiavi effettivamente usate dal calcolo per questo prelievo (albumina diretta o derivata). */
+    fun usedKeys(panel: Panel): Set<String> =
+        if (panel.values.containsKey(Analytes.ALBUMIN)) PHENO_KEYS - Analytes.ALBUMIN_PCT - Analytes.TOTAL_PROTEIN
+        else PHENO_KEYS - Analytes.ALBUMIN
 
     fun attempt(panel: Panel, profile: Profile): PhenoAttempt {
         val missing = mutableListOf<String>()
@@ -53,9 +66,17 @@ object BioAgeEngine {
         val alp = v(Analytes.ALP)
         val wbc = v(Analytes.WBC)
 
+        val used = usedKeys(panel)
+        val pending = Plausibility.pending(panel).filter { it.key in used }
+
         if (missing.isNotEmpty() || age == null || alb == null || cre == null || glu == null ||
             crp == null || lym == null || mcv == null || rdw == null || alp == null || wbc == null
-        ) return PhenoAttempt(null, missing, warnings)
+        ) return PhenoAttempt(null, missing, warnings, pending)
+
+        if (pending.isNotEmpty()) return PhenoAttempt(null, emptyList(), warnings, pending)
+        Plausibility.issues(panel).filter { it.key in used }.forEach {
+            warnings += "Valore confermato da te nonostante la segnalazione: ${it.message}"
+        }
 
         if (alb.second) warnings += "Albumina derivata dall'elettroforesi: il metodo densitometrico non coincide con quello colorimetrico usato in NHANES; possibile scostamento sistematico."
         if (crp.belowLimit) warnings += "PCR sotto il limite di rilevabilità: usato il limite (sovrastima prudenziale). Con PCR standard, non hs, la risoluzione nel range basso è scarsa."
@@ -94,7 +115,7 @@ object BioAgeEngine {
     }
 
     fun egfr(panel: Panel, profile: Profile): Double? {
-        val cr = panel.values[Analytes.CREATININE]?.value ?: return null
+        val cr = Plausibility.usable(panel, Analytes.CREATININE)?.value ?: return null
         val age = profile.ageAt(panel.date) ?: return null
         return Stats.egfrCkdEpi2021(cr, age, profile.sex == Sex.F)
     }

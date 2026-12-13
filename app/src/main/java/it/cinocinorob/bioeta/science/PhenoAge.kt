@@ -93,7 +93,7 @@ object PhenoAge {
 
     /**
      * Scompone la variazione di PhenoAge tra due prelievi in contributi per biomarcatore,
-     * usando l'approssimazione lineare dPhenoAge ≈ Δxb / 0.09165.
+     * usando l'approssimazione lineare dPhenoAge ≈ Δxb / 0.090165.
      * Il residuo (non linearità) è restituito separatamente.
      */
     fun contributions(a: Input, b: Input): List<Contribution> {

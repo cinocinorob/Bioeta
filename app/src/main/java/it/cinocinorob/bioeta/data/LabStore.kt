@@ -20,6 +20,11 @@ data class Panel(
     val lab: String = "",
     val note: String = "",
     val values: Map<String, LabValue> = emptyMap(),
+    /**
+     * Valori segnalati come fisiologicamente implausibili che l'utente ha confermato come corretti
+     * (chiave → valore confermato). Se il valore cambia, la conferma decade. Vedi [Plausibility].
+     */
+    val confirmed: Map<String, Double> = emptyMap(),
 )
 
 enum class Sex { M, F }
@@ -220,6 +225,11 @@ class LabStore(context: Context) {
                     vals.put(k, vo)
                 }
                 o.put("values", vals)
+                if (panel.confirmed.isNotEmpty()) {
+                    val ok = JSONObject()
+                    for ((k, v) in panel.confirmed) ok.put(k, v)
+                    o.put("ok", ok)
+                }
                 arr.put(o)
             }
             root.put("panels", arr)
@@ -247,6 +257,12 @@ class LabStore(context: Context) {
                     lab = o.optString("lab", ""),
                     note = o.optString("note", ""),
                     values = vals,
+                    confirmed = o.optJSONObject("ok")?.let { ok ->
+                        val m = mutableMapOf<String, Double>()
+                        val ks = ok.keys()
+                        while (ks.hasNext()) { val k = ks.next(); m[k] = ok.getDouble(k) }
+                        m
+                    } ?: emptyMap(),
                 )
             }
             return out.sortedBy { it.date }

@@ -73,6 +73,17 @@ fun AgeScreen(
         item { LargeHeader("Salute", "Età biologica, pressione, insight") }
         item { top() }
 
+        val flagged = vm.panels.filter { BioAgeEngine.attempt(it, profile).blocked.isNotEmpty() }
+        if (flagged.isNotEmpty()) item {
+            HealthCard("Referti da verificare", BioIcons.Info, Tint.warn, onClick = onGoLabs) {
+                Body(
+                    "${flagged.size} ${if (flagged.size == 1) "referto contiene" else "referti contengono"} valori fisiologicamente implausibili: " +
+                        "${if (flagged.size == 1) "è escluso" else "sono esclusi"} dall'età biologica finché non li verifichi."
+                )
+                Caption(flagged.joinToString(", ") { it.date.itLong() })
+            }
+        }
+
         if (profile.birthDate == null) item {
             HealthCard("Completa il profilo", BioIcons.Person, Tint.body, onClick = onGoProfile) {
                 Body("Inserisci data di nascita e sesso: servono per confrontare l'età biologica con quella anagrafica.")
@@ -90,8 +101,13 @@ fun AgeScreen(
                         Caption("Servono 9 valori: albumina, creatinina, glucosio, PCR, linfociti %, MCV, RDW, fosfatasi alcalina, globuli bianchi.")
                     } else {
                         val att = BioAgeEngine.attempt(latestPanel, profile)
-                        Text("Nell'ultimo referto mancano:", style = MaterialTheme.typography.titleMedium, color = p.text)
-                        Caption(att.missing.joinToString(", "))
+                        if (att.blocked.isNotEmpty() && att.missing.isEmpty()) {
+                            Text("Calcolo sospeso: valori da verificare", style = MaterialTheme.typography.titleMedium, color = p.text)
+                            att.blocked.forEach { Caption("• ${it.message}") }
+                        } else {
+                            Text("Nell'ultimo referto mancano:", style = MaterialTheme.typography.titleMedium, color = p.text)
+                            Caption(att.missing.joinToString(", "))
+                        }
                     }
                     Button(onClick = onImportReport) { Text("Importa referto") }
                 }
