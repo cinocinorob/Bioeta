@@ -206,7 +206,6 @@ fun PathBigCard(vm: AppViewModel) {
             PathLegendDot(Tint.good, "fatto")
             PathLegendDot(Tint.warn, "mancato")
             PathLegendDot(Tint.sleep, "riposo")
-            PathLegendDot(Tint.activity, "oggi")
         }
     }
 }

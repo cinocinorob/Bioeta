@@ -236,7 +236,7 @@ internal fun BigTile(
 ) {
     val p = LocalPalette.current
     Column(
-        modifier.clip(RoundedCornerShape(28.dp)).background(p.tone(tint, 1.4f)).clickable(onClick = onClick).padding(18.dp),
+        modifier.clip(RoundedCornerShape(28.dp)).background(p.card).clickable(onClick = onClick).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -324,7 +324,7 @@ internal fun MoveTile(vm: AppViewModel, chrono: Double?, onGoActivity: () -> Uni
     val target = vm.targetLoad
     val todays = vm.displaySessions.filter { it.start.atZone(ZoneId.systemDefault()).toLocalDate() == today }
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(p.tone(Tint.activity, 1.4f)).clickable(onClick = onGoActivity)
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(p.card).clickable(onClick = onGoActivity)
             .padding(18.dp).testTag("move_tile"),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
@@ -440,12 +440,10 @@ private fun BaselineTile(vm: AppViewModel, metric: Metric, label: String, icon: 
 internal fun QuickAction(title: String, value: String, tint: Color, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit, modifier: Modifier) {
     val p = LocalPalette.current
     Column(
-        modifier.clip(RoundedCornerShape(24.dp)).background(p.tone(tint)).clickable(onClick = onClick).padding(16.dp),
+        modifier.clip(RoundedCornerShape(24.dp)).background(p.card).clickable(onClick = onClick).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Box(Modifier.size(32.dp).clip(CircleShape).background(tint), contentAlignment = Alignment.Center) {
-            Icon(icon, null, tint = Color.White, modifier = Modifier.size(18.dp))
-        }
+        Icon(icon, null, tint = tint, modifier = Modifier.size(24.dp))
         Text(title, style = MaterialTheme.typography.titleSmall, color = p.text, maxLines = 2)
         Text(value, style = MaterialTheme.typography.bodySmall, color = p.text2, maxLines = 2)
     }

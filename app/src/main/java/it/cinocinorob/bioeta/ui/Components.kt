@@ -164,7 +164,7 @@ fun SectionHeader(title: String, action: String? = null, onAction: (() -> Unit)?
 fun EmptyState(icon: ImageVector, title: String, body: String, tint: Color = Tint.brand, action: String? = null, onAction: (() -> Unit)? = null) {
     val p = LocalPalette.current
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(p.tone(tint)).padding(24.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(p.card).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
