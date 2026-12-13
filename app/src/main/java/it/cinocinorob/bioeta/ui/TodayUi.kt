@@ -203,16 +203,16 @@ fun PathBigCard(vm: AppViewModel) {
         }
         ActivityPath(path, 150, showLabels = true)
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            LegendDot(Tint.good, "fatto")
-            LegendDot(Tint.warn, "mancato")
-            LegendDot(Tint.sleep, "riposo")
-            LegendDot(Tint.activity, "oggi")
+            PathLegendDot(Tint.good, "fatto")
+            PathLegendDot(Tint.warn, "mancato")
+            PathLegendDot(Tint.sleep, "riposo")
+            PathLegendDot(Tint.activity, "oggi")
         }
     }
 }
 
 @Composable
-private fun LegendDot(c: Color, label: String) {
+private fun PathLegendDot(c: Color, label: String) {
     val p = LocalPalette.current
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(10.dp).clip(RoundedCornerShape(5.dp)).background(c))
