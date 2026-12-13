@@ -1,0 +1,65 @@
+--------- beginning of main
+12-13 13:53:36.659  3344  3571 I TestRunner: run started: 1 tests
+12-13 13:53:36.659  3344  3571 I TestRunner: started: seedLaunchAndCapture(it.cinocinorob.bioeta.DeviceScreensTest)
+12-13 13:53:37.559  3344  3571 I BioEtaE2E: permessi concessi: 30
+12-13 13:53:40.773  3344  3571 I BioEtaE2E: inseriti 766 record
+12-13 13:53:46.237  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/01_benvenuto.png
+12-13 13:53:55.174  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/02_home.png
+12-13 13:53:56.959  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/03_home_rpe.png
+12-13 13:53:59.826  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/04_home_in_evidenza.png
+12-13 13:54:01.642  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/05_home_sfida.png
+12-13 13:54:03.182  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/06_home_obiettivo.png
+12-13 13:54:04.938  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/07_traguardi.png
+12-13 13:54:06.571  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/08_traguardi_livello.png
+12-13 13:54:08.917  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/09_traguardi_elenco.png
+12-13 13:54:11.537  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/10_traguardi_pausa.png
+12-13 13:54:13.691  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/11_traguardi_in_pausa.png
+12-13 13:54:15.818  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/12_traguardi_peso.png
+12-13 13:54:17.246  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/13_traguardi_sedentari.png
+12-13 13:54:18.909  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/14_mese.png
+12-13 13:54:20.408  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/15_mese_record.png
+12-13 13:54:25.205  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/16_diario.png
+12-13 13:54:26.798  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/17_diario_domande.png
+12-13 13:54:29.594  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/18_diario_scelta_domande.png
+12-13 13:54:36.183  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/19_attivita.png
+12-13 13:54:37.664  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/20_attivita_carico.png
+12-13 13:54:39.196  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/21_attivita_minuti_attivi.png
+12-13 13:54:41.025  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/22_attivita_fonte_fc.png
+12-13 13:54:43.185  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/23_attivita_carico_percepito.png
+12-13 13:54:44.699  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/24_attivita_allenamenti.png
+12-13 13:54:46.206  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/25_fonti_sincronizzazione.png
+12-13 13:54:49.455  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/26_diagnostica.png
+12-13 13:54:52.112  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/27_allenamenti_importati.png
+12-13 13:54:56.532  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/28_salute.png
+12-13 13:54:57.987  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/29_confronta.png
+12-13 13:54:59.434  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/30_confronta_risultato.png
+12-13 13:55:02.546  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/31_salute_radar.png
+12-13 13:55:04.082  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/32_salute_recupero.png
+12-13 13:55:05.976  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/33_salute_regolarita.png
+12-13 13:55:08.080  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/34_salute_umore.png
+12-13 13:55:10.624  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/35_salute_scoperte_card.png
+12-13 13:55:16.041  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/36_scoperte.png
+12-13 13:55:18.081  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/37_scoperte_foresta.png
+12-13 13:55:19.479  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/38_scoperte_attesa.png
+12-13 13:55:23.861  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/39_corpo.png
+12-13 13:55:25.395  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/40_ecg_vuoto.png
+12-13 13:55:28.175  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/41_alimentazione.png
+12-13 13:55:29.736  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/42_alimentazione_riferimenti.png
+12-13 13:55:31.342  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/43_alimentazione_bilancio.png
+12-13 13:55:34.116  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/44_lungo_termine.png
+12-13 13:55:36.802  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/45_corpo_report.png
+12-13 13:55:38.218  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/46_corpo_controlli.png
+12-13 13:55:39.785  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/47_eta_biologica.png
+12-13 13:55:41.180  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/48_eta_dettagli.png
+12-13 13:55:43.482  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/49_analisi.png
+12-13 13:55:47.556  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/50_home_personalizza.png
+12-13 13:55:50.440  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/51_profilo.png
+12-13 13:55:53.191  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/52_home_diario.png
+12-13 13:55:56.298  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/53_movimento.png
+12-13 13:55:59.450  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/54_sonno.png
+12-13 13:56:05.688  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/55_testo_grande_home.png
+12-13 13:56:07.611  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/56_testo_grande_home_2.png
+12-13 13:56:10.768  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/57_testo_grande_attivita.png
+12-13 13:56:13.952  3344  3571 I BioEtaE2E: screenshot /data/local/tmp/bioeta/58_testo_grande_corpo.png
+12-13 13:56:16.951  3344  3571 I TestRunner: finished: seedLaunchAndCapture(it.cinocinorob.bioeta.DeviceScreensTest)
+12-13 13:56:16.967  3344  3571 I TestRunner: run finished: 1 tests, 0 failed, 0 ignored
