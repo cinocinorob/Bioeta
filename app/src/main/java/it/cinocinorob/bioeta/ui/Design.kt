@@ -86,11 +86,12 @@ data class Palette(
 
 private fun lerp(a: Color, b: Color, t: Float) = androidx.compose.ui.graphics.lerp(a, b, t)
 
+// Design 2026-12: fondo bianco caldo, riquadri bianchi, colore solo sui dati.
 val LightPalette = Palette(
-    bg = Color(0xFFF2F4F9), card = Color(0xFFFFFFFF), text = Color(0xFF181C22),
-    text2 = Color(0xFF474D59), sep = Color(0xFFE1E5EE), field = Color(0xFFE9EDF4), dark = false,
-    card2 = Color(0xFFF0F2F8), border = Color(0x14181C22), text3 = Color(0xFF6F7583),
-    brand = Color(0xFF00796B), onBrand = Color.White,
+    bg = Color(0xFFF6F5F1), card = Color(0xFFFFFFFF), text = Color(0xFF17181A),
+    text2 = Color(0xFF4A4D55), sep = Color(0xFFECEAE3), field = Color(0xFFF0EEE8), dark = false,
+    card2 = Color(0xFFF3F1EC), border = Color(0x1417181A), text3 = Color(0xFF686B73),
+    brand = Color(0xFF1B6B4A), onBrand = Color.White,
 )
 val DarkPalette = Palette(
     bg = Color(0xFF111318), card = Color(0xFF1C1F26), text = Color(0xFFE6E8EF),
@@ -188,18 +189,19 @@ private fun schemeFor(p: Palette) = if (p.dark) darkColorScheme(
     outline = Color(0xFF5A606C), outlineVariant = p.sep, error = Color(0xFFFF8A80), onError = Color(0xFF5C0A0A),
     inverseSurface = Color(0xFFE6E8EF), inverseOnSurface = Color(0xFF181C22),
 ) else lightColorScheme(
-    primary = p.brand, onPrimary = p.onBrand, primaryContainer = Color(0xFFC5F1E8), onPrimaryContainer = Color(0xFF00201C),
+    primary = p.brand, onPrimary = p.onBrand, primaryContainer = Color(0xFFDDF1E6), onPrimaryContainer = Color(0xFF0B2E1F),
     secondary = Color(0xFF4A635E), onSecondary = Color.White, secondaryContainer = Color(0xFFDCE8F4), onSecondaryContainer = Color(0xFF13202B),
     tertiary = Color(0xFF5B4CC4), tertiaryContainer = Color(0xFFE6E0FF),
     background = p.bg, onBackground = p.text, surface = p.bg, onSurface = p.text,
     surfaceVariant = p.card2, onSurfaceVariant = p.text2,
-    surfaceContainerLowest = Color.White, surfaceContainerLow = p.card, surfaceContainer = Color(0xFFEDF0F6), surfaceContainerHigh = p.card2, surfaceContainerHighest = Color(0xFFE2E6EE),
+    surfaceContainerLowest = Color.White, surfaceContainerLow = p.card, surfaceContainer = Color.White, surfaceContainerHigh = p.card2, surfaceContainerHighest = Color(0xFFE8E6DF),
     outline = Color(0xFF8A90A0), outlineVariant = p.sep, error = Color(0xFFC62828), onError = Color.White,
 )
 
 @Composable
 fun BioTheme(mode: ThemeMode = ThemeMode.SYSTEM, dynamic: Boolean = false, content: @Composable () -> Unit) {
-    val dark = when (mode) { ThemeMode.DARK -> true; ThemeMode.LIGHT -> false; ThemeMode.SYSTEM -> isSystemInDarkTheme() }
+    // Solo tema chiaro (scelta di design dic 2026): il parametro resta per compatibilità
+    val dark = false
     val base = if (dark) DarkPalette else LightPalette
     // Colori dal telefono (Material You, Android 12+): superfici e colore di marca dallo sfondo; i colori di dominio restano
     val ctx = androidx.compose.ui.platform.LocalContext.current

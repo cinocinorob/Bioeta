@@ -1822,10 +1822,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
         /** Sezioni della Home nell'ordine predefinito, con il nome mostrato in «Personalizza». */
         val HOME_SECTIONS: Map<String, String> = linkedMapOf(
-            "score" to "Il tuo giorno (briefing e punteggio)",
-            "pair" to "Recupero e sonno",
-            "move" to "Movimento e obiettivo",
-            "highlights" to "In evidenza",
+            "score" to "Compagno, consiglio e percorso",
+            "pair" to "Recupero, sonno e sforzo",
+            "move" to "Sfida della settimana",
+            "highlights" to "I tuoi numeri",
             "journal" to "Diario",
             "shortcuts" to "Il tuo mese e traguardi",
         )

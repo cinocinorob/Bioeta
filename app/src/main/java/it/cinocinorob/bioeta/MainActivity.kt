@@ -70,11 +70,8 @@ class MainActivity : ComponentActivity() {
         val openPrivacy = action == "androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" ||
             action == "android.intent.action.VIEW_PERMISSION_USAGE"
         setContent {
-            val dark = when (vm.themeMode) {
-                it.cinocinorob.bioeta.ui.ThemeMode.DARK -> true
-                it.cinocinorob.bioeta.ui.ThemeMode.LIGHT -> false
-                it.cinocinorob.bioeta.ui.ThemeMode.SYSTEM -> androidx.compose.foundation.isSystemInDarkTheme()
-            }
+            // Design 2026-12: BioEtà usa solo il tema chiaro
+            val dark = false
             androidx.compose.runtime.SideEffect {
                 // Icone della barra di stato leggibili sul tema dell'app (non su quello di sistema)
                 androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).apply {
@@ -82,7 +79,7 @@ class MainActivity : ComponentActivity() {
                     isAppearanceLightNavigationBars = !dark
                 }
             }
-            BioTheme(mode = vm.themeMode, dynamic = vm.dynamicColor) {
+            BioTheme(mode = it.cinocinorob.bioeta.ui.ThemeMode.LIGHT, dynamic = vm.dynamicColor) {
                 App(
                     vm = vm,
                     startOnPrivacy = openPrivacy,

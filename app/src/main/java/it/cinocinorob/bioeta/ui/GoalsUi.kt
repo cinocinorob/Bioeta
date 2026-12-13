@@ -160,7 +160,7 @@ private fun Companion(vm: AppViewModel, g: GameState, size: Int) {
 
 /** Percorso attività: barre dei passi, fascia personale (obiettivo leggero → obiettivo) e linea dell'obiettivo. */
 @Composable
-private fun ActivityPath(days: List<PathDay>, height: Int, showLabels: Boolean) {
+internal fun ActivityPath(days: List<PathDay>, height: Int, showLabels: Boolean) {
     val p = LocalPalette.current
     val band = Tint.good.copy(alpha = if (p.dark) 0.32f else 0.26f)
     val goalLine = p.ink(Tint.good)
@@ -236,7 +236,7 @@ private fun WeekDots(g: GameState, big: Boolean = false) {
 }
 
 @Composable
-private fun ProgressRing(fraction: Float, color: Color, size: Int, stroke: Int, content: @Composable () -> Unit) {
+internal fun ProgressRing(fraction: Float, color: Color, size: Int, stroke: Int, content: @Composable () -> Unit) {
     val p = LocalPalette.current
     val f = animatedValue(fraction.coerceIn(0f, 1f), 900)
     Box(Modifier.size(size.dp), contentAlignment = Alignment.Center) {

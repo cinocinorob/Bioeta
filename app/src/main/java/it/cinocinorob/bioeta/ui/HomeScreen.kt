@@ -135,28 +135,24 @@ fun HomeScreen(
         // Sezioni nell'ordine scelto dall'utente (Personalizza, come in Sonar); briefing e avvisi restano in cima
         val sections: Map<String, androidx.compose.foundation.lazy.LazyListScope.() -> Unit> = mapOf(
             "score" to {
-        if (vm.hasAnyHealthPermission) item { DayScoreCard(vm) }
+        // Il compagno con il consiglio e la serie, poi il percorso attività (sostituiscono il punteggio Giornata)
+        item { CompanionHeroCard(vm, onOpenGoals) }
+        if (vm.hasAnyHealthPermission) item { PathMiniCard(vm, onOpenGoals) }
             },
             "pair" to {
-        item {
-            PairRow(
-                { m -> RecoveryTile(vm, mood, m, onGoHealth) },
-                { m -> SleepTile(vm, m) { onOpenMetric("SLEEP") } },
-            )
-        }
+        if (vm.hasAnyHealthPermission) item { TriadRings(vm, onRecovery = onGoHealth, onSleep = { onOpenMetric("SLEEP") }, onEffort = onGoActivity) }
             },
             "move" to {
         // Movimento: una sola scheda. Con il gioco attivo è quella del compagno (passi, obiettivo, carico, settimana);
         // nei giorni di allerta per la salute il gioco si nasconde e resta la scheda semplice.
-        if (vm.gameOn && alert == null && vm.hasAnyHealthPermission && vm.game != null) item { GameCard(vm, onOpenGoals, onGoActivity) }
-        else item { MoveTile(vm, chrono, onGoActivity, onOpenMetric) }
+        if (vm.hasAnyHealthPermission) item { WeekChallengeCard(vm, onGoActivity) }
         item { RpePrompt(vm) }
 
             },
             "highlights" to {
         // ---------------- In evidenza: solo ciò che è cambiato davvero ----------------
         if (vm.hasAnyHealthPermission) {
-            item { SectionHeader("In evidenza") }
+            item { SectionHeader("I tuoi numeri") }
             item { HighlightsSection(vm.highlights, onOpenMetric) }
         }
 

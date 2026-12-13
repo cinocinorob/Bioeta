@@ -293,9 +293,11 @@ class DeviceScreensTest {
             compose.onNodeWithTag("home_list").performScrollToNode(hasTestTag("highlights"))
             screenshot("home_in_evidenza")
             // Obiettivi e traguardi: riquadro in Home e schermata dedicata
-            compose.onNodeWithTag("home_list").performScrollToNode(hasTestTag("game_card"))
+            compose.onNodeWithTag("home_list").performScrollToNode(hasTestTag("week_challenge"))
+            screenshot("home_sfida")
+            compose.onNodeWithTag("home_list").performScrollToNode(hasTestTag("hero_card"))
             screenshot("home_obiettivo")
-            compose.onNodeWithTag("game_card").performClick()
+            compose.onNodeWithTag("hero_card").performClick()
             compose.waitUntil(10_000) { compose.onAllNodesWithTag("companion_card").fetchSemanticsNodes().isNotEmpty() }
             screenshot("traguardi")
             compose.onNodeWithTag("goals_list").performScrollToNode(hasTestTag("level_card"))
@@ -476,15 +478,13 @@ class DeviceScreensTest {
             compose.onNodeWithTag("profile_button").performClick()
             Thread.sleep(1000)
             screenshot("profilo")
-            compose.onNodeWithText("Scuro").performClick()
             back()
-            screenshot("home_tema_scuro")
             compose.onNodeWithTag("home_list").performScrollToNode(hasTestTag("journal_card"))
-            screenshot("home_tema_scuro_diario")
+            screenshot("home_diario")
             tab("ACTIVITY")
-            screenshot("attivita_tema_scuro")
+            screenshot("movimento")
             tab("HEALTH")
-            screenshot("salute_tema_scuro")
+            screenshot("sonno")
 
             // Testo grande (accessibilità): carattere al 150%, poi ripristino
             try {

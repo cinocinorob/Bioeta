@@ -62,13 +62,13 @@ import java.time.LocalTime
 import kotlin.coroutines.cancellation.CancellationException
 
 /** Navigazione principale: 4 aree (Oggi, Attività, Recupero, Corpo). Profilo dall'avatar in alto. */
-enum class Tab(val label: String) { HOME("Oggi"), ACTIVITY("Attività"), HEALTH("Recupero"), BODY("Corpo") }
+enum class Tab(val label: String) { HOME("Oggi"), ACTIVITY("Movimento"), HEALTH("Sonno"), BODY("Bio") }
 
 private fun tabIcon(t: Tab) = when (t) {
     Tab.HOME -> BioIcons.Home
     Tab.ACTIVITY -> BioIcons.Bolt
     Tab.HEALTH -> BioIcons.Moon
-    Tab.BODY -> BioIcons.Person
+    Tab.BODY -> BioIcons.Drop
 }
 
 /** Schermate secondarie, gestite come una pila: "indietro" chiude sempre la più recente. */
@@ -248,22 +248,22 @@ private fun MainTabs(
     val title = when (tab) {
         Tab.HOME -> {
             val h = LocalTime.now().hour
-            (when (h) { in 5..12 -> "Buongiorno"; in 13..17 -> "Buon pomeriggio"; else -> "Buonasera" }) +
-                (vm.profile.name.takeIf { it.isNotBlank() }?.let { ", $it" } ?: "")
+            (when (h) { in 5..12 -> "Buongiorno"; in 13..17 -> "Buon pomeriggio"; else -> "Buonasera" }).let { g ->
+                vm.profile.name.takeIf { it.isNotBlank() }?.let { "Ciao, $it" } ?: g
+            }
         }
-        Tab.ACTIVITY -> "Attività"
+        Tab.ACTIVITY -> "Movimento"
         Tab.HEALTH -> "Sonno e recupero"
-        Tab.BODY -> "Corpo"
+        Tab.BODY -> "Bio"
     }
     val subtitle = when (tab) {
         Tab.HOME -> java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("EEEE d MMMM", java.util.Locale.ITALIAN)).replaceFirstChar { it.uppercase() }
-        Tab.ACTIVITY -> "Movimento, allenamenti e carico"
+        Tab.ACTIVITY -> "Percorso, allenamenti e carico"
         Tab.HEALTH -> "Recupero, sonno e parametri vitali"
         Tab.BODY -> "Età biologica, esami e controlli"
     }
     // Cielo che cambia con l'ora (come gli sfondi di Sonar): un velo di colore in alto che sfuma nello sfondo
     Box(Modifier.fillMaxSize().background(pal.bg)) {
-    if (vm.skyOn) SkyBackdrop()
     Scaffold(
         containerColor = Color.Transparent,
         snackbarHost = { SnackbarHost(snackbar) },
@@ -274,14 +274,13 @@ private fun MainTabs(
                 Modifier.fillMaxWidth().statusBarsPadding().padding(start = 14.dp, end = 12.dp, top = 10.dp, bottom = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                BioLogo(Modifier.padding(end = 10.dp), size = 34)
                 Column(Modifier.weight(1f)) {
                     Text(title, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                         style = if (tab == Tab.HOME) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleLarge, color = pal.text)
                     Text(subtitle, maxLines = 1, style = MaterialTheme.typography.labelLarge, color = pal.text2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 }
                 Box(
-                    Modifier.size(36.dp).clip(CircleShape).testTag("profile_button")
+                    Modifier.size(44.dp).clip(CircleShape).testTag("profile_button")
                         .background(MaterialTheme.colorScheme.primaryContainer)
                         .clickable(onClickLabel = "Profilo e impostazioni") { push(R_PROFILE) },
                     contentAlignment = Alignment.Center,
@@ -292,7 +291,7 @@ private fun MainTabs(
             }
         },
         bottomBar = {
-            NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 0.dp) {
+            NavigationBar(containerColor = Color.White, tonalElevation = 0.dp) {
                 Tab.entries.forEach { t ->
                     NavigationBarItem(
                         modifier = Modifier.testTag("tab_${t.name}"),
